@@ -1,0 +1,95 @@
+{
+  "version": "1.1.0",
+  "owner_phase": "3APIC_post_local",
+  "goal": "18/20_target_and_prime_discipline",
+  "core_rules": {
+    "time_boxing_strict": true,
+    "no_mood_excuses": true,
+    "pc_daily_cap_min": 30,
+    "youtube_autoplay": "disabled",
+    "reading_pages_before_sleep": 5,
+    "homework_overflow_cap_min": 25,
+    "homework_overflow_rule": "strict_once_per_session_no_sleep_hit"
+  },
+  "skills_priority": [
+    { "order": 1, "name": "Python", "focus": "rebuild_basics_and_mini_tracker_project" },
+    { "order": 2, "name": "Video_Editing", "focus": "after_python_rhythm_is_stable" },
+    { "order": 3, "name": "Soft_Skills", "focus": "communication_negotiation_persuasion" }
+  ],
+  "non_negotiables_daily": [
+    "pc_cap_30min_no_random_youtube",
+    "reading_5_pages_before_sleep",
+    "prepare_tomorrow_clothes_and_bag",
+    "daily_log_1_to_2_lines",
+    "mistake_notebook_check_5min"
+  ],
+  "shower_days": ["Monday", "Wednesday", "Friday", "Saturday", "Sunday"],
+  "monthly_audit": {
+    "schedule": "last_saturday_of_month",
+    "duration_min": 45,
+    "questions": [
+      "goals_completion_percent",
+      "most_repeated_mistake",
+      "one_schedule_adjustment_for_next_month",
+      "one_counter_rule_locked"
+    ]
+  },
+  "week": {
+    "Monday": {
+      "school": "08:00-12:00 | 14:00-18:00",
+      "study_min": 60,
+      "study_focus": ["French_Conjugaison", "Social_Studies_keywords"],
+      "sport": "Calisthenics (min 20-30min)",
+      "skills": "Communication_speaking_15min",
+      "shower": true
+    },
+    "Tuesday": {
+      "school": "08:00-12:00 | 14:00-18:00",
+      "study_min": 60,
+      "study_focus": ["Arabic_grammar_application", "Quick_error_review"],
+      "sport": "Calisthenics_or_Muay_Thai",
+      "skills": "Python_30min",
+      "shower": false
+    },
+    "Wednesday": {
+      "school": "08:00-12:00 | Afternoon free",
+      "study_min": 120,
+      "study_focus": ["Math_Physics_exercises", "French_Production_ecrite"],
+      "sport": "Running + athletic_skills_safe_progression",
+      "skills": "None_extra_keep_focus",
+      "shower": true
+    },
+    "Thursday": {
+      "school": "08:00-12:00 | 14:00-18:00",
+      "study_min": 60,
+      "study_focus": ["English_grammar_vocab", "Weekly_errors_fix"],
+      "sport": "Calisthenics",
+      "skills": "Editing_or_Negotiation_concept_20min",
+      "shower": false
+    },
+    "Friday": {
+      "school": "08:00-12:00 | Afternoon free",
+      "study_min": 120,
+      "study_focus": ["Arabic_expression", "French_conjugaison_and_writing"],
+      "sport": "Running",
+      "skills": "Python_45min_mini_project",
+      "shower": true
+    },
+    "Saturday": {
+      "school": "Holiday",
+      "study_min": 180,
+      "study_focus": ["Exam_simulation_timed", "Deep_error_correction"],
+      "sport": "Swimming (13:00-14:00) + flexibility",
+      "skills": "Monthly_audit_if_last_saturday",
+      "shower": true
+    },
+    "Sunday": {
+      "school": "Holiday",
+      "study_min": 0,
+      "study_focus": ["Optional_light_catchup_only"],
+      "sport": "Swimming (13:00-14:00) + recovery",
+      "skills": "Mental_reset_and_week_prep",
+      "shower": true
+    }
+  }
+}

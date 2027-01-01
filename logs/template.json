@@ -1,0 +1,8 @@
+{
+  "date": "YYYY-MM-DD",
+  "checks": { "pc_cap_30min_no_random_youtube": true, "reading_5_pages_before_sleep": true },
+  "overflowUsed": false,
+  "win": "",
+  "leak": "",
+  "rule": ""
+}

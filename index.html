@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prime System</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 20px; background: #0f172a; color: #e2e8f0; }
+    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    h1, h2 { margin: 0 0 10px; font-size: 1.1rem; }
+    label { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; }
+    button { background: #38bdf8; color: #0f172a; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    button.secondary { background: #334155; color: #e2e8f0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    textarea, input, select { width: 100%; box-sizing: border-box; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px; margin-top: 6px; }
+    .timer { font-size: 1.6rem; font-variant-numeric: tabular-nums; font-weight: 800; }
+    .kpi { font-size: 1.2rem; color: #38bdf8; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div class="card row" style="justify-content:space-between;">
+    <div>
+      <h1>Prime System — متتبع الانضباط</h1>
+      <div id="dayInfo"></div>
+    </div>
+    <div>نسبة اليوم: <span id="score" class="kpi">0%</span></div>
+  </div>
+
+  <div class="card">
+    <h2>اختيار اليوم</h2>
+    <select id="daySelect"></select>
+    <div id="dayMeta" style="margin-top:8px;opacity:.9;"></div>
+  </div>
+
+  <div class="card">
+    <h2>مؤقت الحصة (Time-boxing)</h2>
+    <div class="row">
+      <div id="timerDisplay" class="timer">60:00</div>
+      <button id="startTimer">ابدأ</button>
+      <button id="pauseTimer" class="secondary">إيقاف</button>
+      <button id="resetTimer" class="secondary">إعادة</button>
+      <button id="overflowBtn" class="secondary">+25د تمارين طويلة</button>
+    </div>
+    <div id="overflowStatus" style="margin-top:6px;font-size:.9rem;color:#fbbf24;"></div>
+  </div>
+
+  <div class="card">
+    <h2>غير قابل للتفاوض اليوم</h2>
+    <div id="nonNegList"></div>
+  </div>
+
+  <div class="card">
+    <h2>تقييد النهار (1–2 سطور)</h2>
+    <input id="logWin" placeholder="نجح: شنو داز فـ وقتو؟" />
+    <input id="logLeak" placeholder="تسرّب: فين مشات الدقيقة الزايدة؟" />
+    <input id="logRule" placeholder="القاعدة المضادة للغد:" />
+    <div class="row" style="margin-top:10px;">
+      <button id="saveLog">حفظ اليوم</button>
+      <button id="exportWeek" class="secondary">تصدير ملخص الأسبوع لـ Gemini</button>
+    </div>
+    <textarea id="exportBox" rows="6" placeholder="هنا غيطلع ملخص الأسبوع باش تنسخو وترسلو..."></textarea>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
