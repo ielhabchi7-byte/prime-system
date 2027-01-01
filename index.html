@@ -4,51 +4,70 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Prime System — متتبع الانضباط</title>
+  <title>Prime System — 3APIC (18/20) • Pilot & Swimmer</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card-2: #1e293b;
+      --bg: #07101f;
+      --card: #0f172a;
+      --card-2: #172554;
+      --row: rgba(30, 58, 138, 0.28);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #22c55e;
       --warn: #f59e0b;
-      --border: rgba(148, 163, 184, 0.18);
+      --border: rgba(56, 189, 248, 0.22);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      background: radial-gradient(circle at top, #1d4ed8 0%, #0b1630 35%, var(--bg) 75%);
       color: var(--text);
       min-height: 100vh;
       padding: 18px;
     }
-    .app { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+    .app { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
     .card {
-      background: rgba(17, 24, 39, 0.94);
+      background: rgba(15, 23, 42, 0.94);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
     }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
-    h1 { margin: 0; font-size: 1.35rem; }
+    h1 { margin: 0; font-size: 1.32rem; }
     .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
     .days { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .day-btn {
       border: 1px solid var(--border);
-      background: var(--card-2);
+      background: rgba(23, 37, 84, 0.65);
       color: var(--text);
       padding: 8px 14px;
       border-radius: 12px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
+      transition: 0.15s ease;
     }
-    .day-btn.active { background: var(--accent); color: #061224; border-color: transparent; }
+    .day-btn:hover { border-color: var(--accent); }
+    .day-btn.active { background: var(--accent); color: #041122; border-color: transparent; }
+
     .grid { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 16px; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+    .quick-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .quick-btn {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .quick-btn:hover { background: rgba(56, 189, 248, 0.28); }
+
     .tasks-list { display: flex; flex-direction: column; gap: 8px; }
     .task-row {
       display: flex;
@@ -56,52 +75,83 @@
       gap: 12px;
       padding: 10px 12px;
       border-radius: 12px;
-      background: rgba(30, 41, 59, 0.6);
+      background: var(--row);
       border: 1px solid var(--border);
       cursor: pointer;
     }
     .task-row input {
-      width: 19px;
-      height: 19px;
-      flex: 0 0 auto;
-      accent-color: var(--accent-2);
-      cursor: pointer;
+      width: 19px; height: 19px; flex: 0 0 auto;
+      accent-color: var(--accent-2); cursor: pointer;
     }
     .task-text { flex: 1; font-weight: 600; line-height: 1.45; }
     .task-row.done .task-text { text-decoration: line-through; color: var(--muted); }
-    .task-tag {
+    .task-actions { display: flex; align-items: center; gap: 6px; }
+    .mini-btn {
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(14, 165, 233, 0.18);
+      color: #bae6fd;
+      padding: 3px 9px;
+      border-radius: 8px;
       font-size: 0.76rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      white-space: nowrap;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .timer-box { text-align: center; padding: 14px; border-radius: 16px; background: var(--card-2); border: 1px solid var(--border); }
+    .task-tag {
+      font-size: 0.74rem; padding: 2px 8px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); color: var(--accent); white-space: nowrap;
+    }
+
+    .timer-box { text-align: center; padding: 14px; border-radius: 16px; background: rgba(23, 37, 84, 0.55); border: 1px solid var(--border); }
     .timer { font-size: 3rem; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
     button {
       border: 1px solid var(--border);
-      background: var(--card-2);
+      background: rgba(23, 37, 84, 0.75);
       color: var(--text);
       padding: 9px 13px;
       border-radius: 11px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
     }
     button.primary { background: var(--accent-2); color: #052e16; border: none; }
     button.warn { background: var(--warn); color: #1f1300; border: none; }
+
     .field { display: grid; gap: 6px; margin-bottom: 10px; }
     label { font-size: 0.88rem; color: var(--muted); }
     input[type="text"] {
       width: 100%; border-radius: 11px; border: 1px solid var(--border);
-      background: #0b1220; color: var(--text); padding: 10px; font-family: inherit;
+      background: #07101f; color: var(--text); padding: 10px; font-family: inherit;
     }
     .progress-pill {
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56, 189, 248, 0.16);
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 8px 14px; border-radius: 999px; font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 8px 14px; border-radius: 999px; font-weight: 800;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(560px, 100%); background: #0f172a; border: 1px solid var(--accent);
+      border-radius: 18px; padding: 20px; display: grid; gap: 12px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-head h3 { margin: 0; }
+    .groom-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 520px) { .groom-grid { grid-template-columns: 1fr; } }
+    .pdf-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; border-radius: 12px; background: rgba(30, 58, 138, 0.35);
+      border: 1px solid var(--border); color: var(--text); text-decoration: none; font-weight: 700;
+    }
+    .pdf-link:hover { border-color: var(--accent); }
+    .rule-box {
+      font-size: 0.84rem; color: #bae6fd; background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28); padding: 10px 12px; border-radius: 12px;
     }
   </style>
 </head>
@@ -110,8 +160,8 @@
     <div class="card">
       <div class="top">
         <div>
-          <h1>Prime System — متتبع الانضباط</h1>
-          <div class="sub">كل حاجة في سطر بوحدها • كوشاج مستقل لكل عنصر • حفظ محلي (localStorage)</div>
+          <h1>Prime System — 3APIC (18/20) • Pilot & Swimmer</h1>
+          <div class="sub">السكيل النشطة: بايثون • كل سطر بكوشاج بوحدو • نوم 22:45 (استثناء نادر 23:30) • حفظ محلي</div>
         </div>
         <div class="progress-pill" id="progressPill">0 / 0 (0%)</div>
       </div>
@@ -120,7 +170,16 @@
 
     <div class="grid">
       <div class="card">
-        <h2 style="margin:0 0 12px" id="dayHeading">اليوم</h2>
+        <div class="top" style="margin-bottom:10px;">
+          <h2 style="margin:0" id="dayHeading">اليوم</h2>
+          <div class="quick-bar" style="margin:0;">
+            <button class="quick-btn" id="openCaliBtn">📋 جدول الكالستينيكس</button>
+            <button class="quick-btn" id="openGroomBtn">✨ العناية بالمظهر (PDF)</button>
+          </div>
+        </div>
+        <div class="rule-box" style="margin-bottom:12px;">
+          قاعدة المواد: كيتراجع غير اللي قريتي داك النهار + حصة رياضيات يومية • الكالستينيكس ديما مورا القراية والمراجعة.
+        </div>
         <div class="tasks-list" id="tasksList"></div>
       </div>
 
@@ -129,7 +188,7 @@
           <h2 style="margin:0 0 10px">مؤقت الحصة</h2>
           <div class="timer-box">
             <div class="timer" id="timerDisplay">120:00</div>
-            <div class="sub" id="bonusStatus">استثناء 25د: متاح مرة واحدة</div>
+            <div class="sub" id="bonusStatus">استثناء +25د: متاح مرة واحدة</div>
             <div class="controls">
               <button class="primary" id="startBtn">بدء</button>
               <button id="pauseBtn">إيقاف</button>
@@ -164,143 +223,173 @@
     </div>
   </div>
 
+  <!-- Modal: Calisthenics -->
+  <div class="modal-backdrop" id="caliModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>جدول الكالستينيكس (PDF)</h3>
+        <button id="closeCaliBtn">إغلاق</button>
+      </div>
+      <div class="sub">حط الملف في مجلد <code>pdfs/calisthenics.pdf</code> داخل GitHub باش يفتح مباشرة.</div>
+      <a class="pdf-link" href="pdfs/calisthenics.pdf" target="_blank">
+        <span>فتح جدول الكالستينيكس الكامل (PDF)</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Modal: Grooming -->
+  <div class="modal-backdrop" id="groomModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>العناية بالمظهر (PDF مرتّب لكل قسم)</h3>
+        <button id="closeGroomBtn">إغلاق</button>
+      </div>
+      <div class="sub">كل قسم مرتبط بملف PDF مستقل (حطهم في مجلد <code>pdfs/</code> باش يخدمو مباشرة):</div>
+      <div class="groom-grid">
+        <a class="pdf-link" href="pdfs/hair-care.pdf" target="_blank"><span>الشعر</span><span>PDF ↗</span></a>
+        <a class="pdf-link" href="pdfs/face-care.pdf" target="_blank"><span>الوجه</span><span>PDF ↗</span></a>
+        <a class="pdf-link" href="pdfs/body-care.pdf" target="_blank"><span>الجسم</span><span>PDF ↗</span></a>
+        <a class="pdf-link" href="pdfs/skin-care.pdf" target="_blank"><span>البشرة</span><span>PDF ↗</span></a>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const MORNING_ROUTINE = [
+      { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
+      { id: "face_m", tag: "صباح", text: "غسل الوجه" },
+      { id: "teeth_m", tag: "صباح", text: "غسل الأسنان" },
+      { id: "water_1", tag: "ماء", text: "الماء: 1 لتر (الصباح/المدرسة)" }
+    ];
+
+    const NIGHT_ROUTINE = [
+      { id: "water_2", tag: "ماء", text: "الماء: 1 لتر (العشية/الرياضة)" },
+      { id: "face_n", tag: "ليل", text: "غسل الوجه" },
+      { id: "teeth_n", tag: "ليل", text: "غسل الأسنان" },
+      { id: "read5", tag: "قراءة", text: "قراءة 5 صفحات قبل النعاس" },
+      { id: "errors", tag: "أخطاء", text: "دفتر الأخطاء والقاعدة المضادة" },
+      { id: "prep", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
+      { id: "yt", tag: "مكافأة", text: "يوتيوب 30د (بشرط إتمام هدف اليوم)" },
+      { id: "sleep", tag: "نوم", text: "النوم 22:45 (استثناء نادر حتى 23:30)" }
+    ];
+
+    const MIDDAY_BREAK = [
+      { id: "mid_scroll", tag: "12:30", text: "12:30–13:00 استراحة/سكرول (30د حد أقصى، الفرض أولاً)" },
+      { id: "mid_lunch", tag: "13:00", text: "13:00–13:30 غداء + غسل الفم + خروج للمدرسة" }
+    ];
+
     const SCHEDULE = {
       Monday: {
         label: "الإثنين",
         items: [
-          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 سبور" },
-          { id: "m2", tag: "مدرسة", text: "08:00–12:00 إنجليزية" },
-          { id: "m3", tag: "تنقل", text: "رجوع 12:30 / خروج 13:30" },
-          { id: "m4", tag: "مدرسة", text: "14:00–18:00 تربية إسلامية" },
-          { id: "m5", tag: "مدرسة", text: "14:00–18:00 اجتماعيات (1س)" },
-          { id: "m6", tag: "مدرسة", text: "14:00–18:00 رياضيات (1س)" },
-          { id: "m7", tag: "تنقل", text: "رجوع 18:30" },
-          { id: "r1", tag: "مراجعة", text: "فرنسية Conjugaison" },
-          { id: "r2", tag: "مراجعة", text: "مصطلحات الاجتماعيات" },
-          { id: "r3", tag: "استثناء", text: "25د تمارين طويلة (إلى احتاجيتي)" },
-          { id: "s1", tag: "رياضة", text: "كالستينيكس (20–30د)" },
-          { id: "sk1", tag: "مهارة", text: "تواصل وإلقاء (15د)" },
-          { id: "n1", tag: "نظافة", text: "تدواش" },
-          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
-          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
-          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
-          { id: "n5", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
-          { id: "n6", tag: "ختام", text: "تقييد النهار" }
+          ...MORNING_ROUTINE,
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (سبور، إنجليزية)" },
+          ...MIDDAY_BREAK,
+          { id: "m2", tag: "مدرسة", text: "14:00–18:00 مدرسة (إسلامية، اجتماعيات، رياضيات)" },
+          { id: "r1", tag: "مراجعة", text: "مراجعة 1 ساعة (غير مواد اليوم)" },
+          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
+          { id: "py", tag: "بايثون", text: "بايثون 15د (مضغوط)" },
+          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
+          { id: "sh", tag: "دوش", text: "دوش" },
+          ...NIGHT_ROUTINE
         ]
       },
       Tuesday: {
         label: "الثلاثاء",
         items: [
-          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 رياضيات" },
-          { id: "m2", tag: "مدرسة", text: "08:00–12:00 فيزياء" },
-          { id: "m3", tag: "مدرسة", text: "14:00–18:00 عربية" },
-          { id: "m4", tag: "مدرسة", text: "14:00–18:00 SVT" },
-          { id: "m5", tag: "تنقل", text: "رجوع 18:30" },
-          { id: "r1", tag: "مراجعة", text: "قواعد وإعراب العربية" },
-          { id: "r2", tag: "مراجعة", text: "مراجعة أخطاء آخر فرض" },
-          { id: "r3", tag: "استثناء", text: "25د تمارين طويلة (إلى احتاجيتي)" },
-          { id: "s1", tag: "رياضة", text: "كالستينيكس / مواي طاي" },
-          { id: "sk1", tag: "مهارة", text: "بايثون (30د)" },
-          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
-          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
-          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
-          { id: "n5", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
-          { id: "n6", tag: "ختام", text: "تقييد النهار" }
+          ...MORNING_ROUTINE,
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (رياضيات، فيزياء)" },
+          ...MIDDAY_BREAK,
+          { id: "m2", tag: "مدرسة", text: "14:00–18:00 مدرسة (عربية، SVT)" },
+          { id: "r1", tag: "مراجعة", text: "مراجعة 1 ساعة (غير مواد اليوم)" },
+          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
+          { id: "py", tag: "بايثون", text: "بايثون 15د (مضغوط)" },
+          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
+          { id: "sh", tag: "دوش", text: "دوش" },
+          ...NIGHT_ROUTINE
         ]
       },
       Wednesday: {
         label: "الأربعاء",
         items: [
-          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 فرنسية" },
-          { id: "m2", tag: "مدرسة", text: "08:00–12:00 رياضيات (حصتان)" },
-          { id: "r1", tag: "مراجعة", text: "تمارين رياضيات/فيزياء بفكرة" },
-          { id: "r2", tag: "مراجعة", text: "Production écrite" },
-          { id: "r3", tag: "استثناء", text: "25د تمارين طويلة (إلى احتاجيتي)" },
-          { id: "s1", tag: "رياضة", text: "جري" },
-          { id: "s2", tag: "رياضة", text: "مهارات رياضية مضبوطة" },
-          { id: "n1", tag: "نظافة", text: "تدواش" },
-          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
-          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
-          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
-          { id: "n5", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
-          { id: "n6", tag: "ختام", text: "تقييد النهار" }
+          ...MORNING_ROUTINE,
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (عشية خاوية)" },
+          { id: "r1", tag: "مراجعة", text: "مراجعة 2 ساعات (غير مواد اليوم)" },
+          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
+          { id: "py", tag: "بايثون", text: "بايثون 30د (عادي +15د)" },
+          { id: "vid", tag: "ثقافة", text: "فيديو ثقافي (تسيير المال/التنظيم) أو ملخص دروس" },
+          { id: "sol", tag: "خلوة", text: "خلوة / تصفية ذهنية (30د بلا تليفون)" },
+          { id: "sp2", tag: "جري", text: "جري" },
+          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
+          { id: "sh", tag: "دوش", text: "دوش" },
+          ...NIGHT_ROUTINE
         ]
       },
       Thursday: {
         label: "الخميس",
         items: [
-          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 معلوماتيات" },
-          { id: "m2", tag: "مدرسة", text: "08:00–12:00 اجتماعيات" },
-          { id: "m3", tag: "مدرسة", text: "14:00–18:00 SVT (1س)" },
-          { id: "m4", tag: "مدرسة", text: "14:00–18:00 فيزياء (1س)" },
-          { id: "m5", tag: "مدرسة", text: "14:00–18:00 فرنسية (2س)" },
-          { id: "m6", tag: "تنقل", text: "رجوع 18:30" },
-          { id: "r1", tag: "مراجعة", text: "إنجليزية" },
-          { id: "r2", tag: "مراجعة", text: "تصحيح أخطاء الأسبوع" },
-          { id: "s1", tag: "رياضة", text: "كالستينيكس" },
-          { id: "sk1", tag: "مهارة", text: "مونتاج / تفاوض (20د)" },
-          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
-          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
-          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
-          { id: "n5", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
-          { id: "n6", tag: "ختام", text: "تقييد النهار" }
+          ...MORNING_ROUTINE,
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (معلوماتيات، اجتماعيات)" },
+          ...MIDDAY_BREAK,
+          { id: "m2", tag: "مدرسة", text: "14:00–18:00 مدرسة (SVT، فيزياء، فرنسية)" },
+          { id: "r1", tag: "مراجعة", text: "مراجعة 1 ساعة (غير مواد اليوم)" },
+          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
+          { id: "py", tag: "بايثون", text: "بايثون 15د (مضغوط)" },
+          { id: "sp2", tag: "جري", text: "جري" },
+          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
+          ...NIGHT_ROUTINE
         ]
       },
       Friday: {
         label: "الجمعة",
         items: [
-          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 عربية" },
-          { id: "m2", tag: "مدرسة", text: "08:00–12:00 فرنسية (حصتان)" },
-          { id: "r1", tag: "مراجعة", text: "تعبير عربي" },
-          { id: "r2", tag: "مراجعة", text: "تصريف وصياغة فرنسية" },
-          { id: "r3", tag: "استثناء", text: "25د تمارين طويلة (إلى احتاجيتي)" },
-          { id: "s1", tag: "رياضة", text: "جري" },
-          { id: "sk1", tag: "مهارة", text: "بايثون (45د مشروع مصغر)" },
-          { id: "n1", tag: "نظافة", text: "تدواش" },
-          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
-          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
-          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
-          { id: "n5", tag: "ختام", text: "مراجعة أسبوعية وتحضير الغد" },
-          { id: "n6", tag: "ختام", text: "تقييد النهار" }
+          ...MORNING_ROUTINE,
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (عشية خاوية)" },
+          { id: "r1", tag: "مراجعة", text: "مراجعة 2 ساعات (غير مواد اليوم)" },
+          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
+          { id: "py", tag: "بايثون", text: "بايثون 30د (عادي +15د)" },
+          { id: "vid", tag: "ثقافة", text: "فيديو ثقافي (تسيير المال/التنظيم) أو ملخص دروس" },
+          { id: "sol", tag: "خلوة", text: "خلوة / تصفية ذهنية (30د بلا تليفون)" },
+          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
+          { id: "sh", tag: "دوش", text: "دوش" },
+          ...NIGHT_ROUTINE
         ]
       },
       Saturday: {
         label: "السبت",
         items: [
-          { id: "r1", tag: "امتحان", text: "امتحان محلي/تجريبي (2.5س–3س)" },
-          { id: "r2", tag: "تصحيح", text: "تصحيح الأخطاء والقاعدة المضادة" },
-          { id: "s1", tag: "سباحة", text: "سباحة (13:00–14:00)" },
-          { id: "s2", tag: "رياضة", text: "مرونة" },
-          { id: "m1", tag: "شهري", text: "تدقيق شهري 45د (آخر سبت)" },
-          { id: "n1", tag: "نظافة", text: "تدواش" },
-          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
-          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
-          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
-          { id: "n5", tag: "ختام", text: "تقييد النهار وتحضير الغد" }
+          ...MORNING_ROUTINE,
+          { id: "r1", tag: "امتحان", text: "مراجعة/امتحان 2.5–3 ساعات + تصحيح" },
+          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
+          { id: "py", tag: "بايثون", text: "بايثون 40د (+25د)" },
+          { id: "vid", tag: "ثقافة", text: "فيديو ثقافي (تسيير المال/التنظيم) أو ملخص دروس" },
+          { id: "sol", tag: "خلوة", text: "خلوة / تصفية ذهنية (30د بلا تليفون)" },
+          { id: "sw", tag: "سباحة", text: "سباحة (14:00–15:00)" },
+          { id: "sp2", tag: "جري", text: "جري" },
+          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
+          { id: "sh", tag: "دوش", text: "دوش" },
+          ...NIGHT_ROUTINE
         ]
       },
       Sunday: {
         label: "الأحد",
         items: [
-          { id: "r1", tag: "تدارك", text: "تدارك خفيف (اختياري)" },
-          { id: "s1", tag: "سباحة", text: "سباحة (13:00–14:00)" },
-          { id: "s2", tag: "راحة", text: "استرجاع ذهني" },
-          { id: "n1", tag: "نظافة", text: "تدواش" },
-          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
-          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
-          { id: "n4", tag: "ختام", text: "تحضير الاثنين" },
-          { id: "n5", tag: "ختام", text: "تقييد النهار" }
+          ...MORNING_ROUTINE,
+          { id: "r1", tag: "طيران", text: "مراجعة 2.5–3 ساعات (تدارك + قراءة الطيران/البيلوط)" },
+          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
+          { id: "py", tag: "بايثون", text: "بايثون 40د (+25د)" },
+          { id: "vid", tag: "ثقافة", text: "فيديو ثقافي (تسيير المال/التنظيم) أو ملخص دروس" },
+          { id: "sol", tag: "خلوة", text: "خلوة / تصفية ذهنية (30د بلا تليفون)" },
+          { id: "sw", tag: "سباحة", text: "سباحة (14:00–15:00)" },
+          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
+          { id: "sh", tag: "دوش", text: "دوش" },
+          ...NIGHT_ROUTINE
         ]
       }
     };
 
-    const STORAGE_KEY = "prime_system_v3_lines";
+    const STORAGE_KEY = "prime_system_v5_blue_pdfs";
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
       activeDay: "Friday",
       checks: {},
@@ -341,10 +430,18 @@
         if (checked) done++;
         const row = document.createElement("label");
         row.className = "task-row" + (checked ? " done" : "");
+
+        const actionHtml = item.action === "cali"
+          ? `<button type="button" class="mini-btn" data-open="cali">الجدول</button>`
+          : "";
+
         row.innerHTML = `
           <input type="checkbox" ${checked ? "checked" : ""} />
           <span class="task-text">${item.text}</span>
-          <span class="task-tag">${item.tag}</span>
+          <span class="task-actions">
+            ${actionHtml}
+            <span class="task-tag">${item.tag}</span>
+          </span>
         `;
         row.querySelector("input").onchange = (e) => {
           state.checks[dayKey] = state.checks[dayKey] || {};
@@ -352,6 +449,14 @@
           saveState();
           renderTasks();
         };
+        const mini = row.querySelector("[data-open='cali']");
+        if (mini) {
+          mini.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            document.getElementById("caliModal").classList.add("open");
+          };
+        }
         list.appendChild(row);
       });
 
@@ -368,7 +473,7 @@
       document.getElementById("logRule").value = log.rule || "";
 
       const used = !!state.bonusUsed[dayKey];
-      document.getElementById("bonusStatus").textContent = used ? "استثناء 25د: مستعمل اليوم" : "استثناء 25د: متاح مرة واحدة";
+      document.getElementById("bonusStatus").textContent = used ? "استثناء +25د: مستعمل اليوم" : "استثناء +25د: متاح مرة واحدة";
       document.getElementById("bonusBtn").disabled = used;
     }
 
@@ -384,6 +489,16 @@
       renderLogsAndBonus();
       renderTimer();
     }
+
+    document.getElementById("openCaliBtn").onclick = () => document.getElementById("caliModal").classList.add("open");
+    document.getElementById("closeCaliBtn").onclick = () => document.getElementById("caliModal").classList.remove("open");
+    document.getElementById("openGroomBtn").onclick = () => document.getElementById("groomModal").classList.add("open");
+    document.getElementById("closeGroomBtn").onclick = () => document.getElementById("groomModal").classList.remove("open");
+    ["caliModal", "groomModal"].forEach(id => {
+      document.getElementById(id).onclick = (e) => {
+        if (e.target.id === id) e.target.classList.remove("open");
+      };
+    });
 
     document.getElementById("startBtn").onclick = () => {
       if (intervalId) return;
