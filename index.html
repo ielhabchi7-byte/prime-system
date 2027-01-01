@@ -26,13 +26,12 @@
       min-height: 100vh;
       padding: 18px;
     }
-    .app { max-width: 1050px; margin: 0 auto; display: grid; gap: 16px; }
+    .app { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
     .card {
-      background: rgba(17, 24, 39, 0.92);
+      background: rgba(17, 24, 39, 0.94);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
-      backdrop-filter: blur(8px);
     }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
     h1 { margin: 0; font-size: 1.35rem; }
@@ -48,18 +47,36 @@
       font-weight: 600;
     }
     .day-btn.active { background: var(--accent); color: #061224; border-color: transparent; }
-    .grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 16px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-    .task {
-      display: flex; gap: 12px; align-items: flex-start;
-      padding: 12px; border-radius: 14px;
-      background: rgba(30, 41, 59, 0.55);
+    .grid { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 16px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .tasks-list { display: flex; flex-direction: column; gap: 8px; }
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.6);
       border: 1px solid var(--border);
-      margin-bottom: 10px;
+      cursor: pointer;
     }
-    .task input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-2); cursor: pointer; }
-    .task-title { font-weight: 700; }
-    .task-meta { color: var(--muted); font-size: 0.86rem; margin-top: 3px; }
+    .task-row input {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 auto;
+      accent-color: var(--accent-2);
+      cursor: pointer;
+    }
+    .task-text { flex: 1; font-weight: 600; line-height: 1.45; }
+    .task-row.done .task-text { text-decoration: line-through; color: var(--muted); }
+    .task-tag {
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      white-space: nowrap;
+    }
     .timer-box { text-align: center; padding: 14px; border-radius: 16px; background: var(--card-2); border: 1px solid var(--border); }
     .timer { font-size: 3rem; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
@@ -76,7 +93,7 @@
     button.warn { background: var(--warn); color: #1f1300; border: none; }
     .field { display: grid; gap: 6px; margin-bottom: 10px; }
     label { font-size: 0.88rem; color: var(--muted); }
-    input[type="text"], textarea {
+    input[type="text"] {
       width: 100%; border-radius: 11px; border: 1px solid var(--border);
       background: #0b1220; color: var(--text); padding: 10px; font-family: inherit;
     }
@@ -86,8 +103,6 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 8px 14px; border-radius: 999px; font-weight: 700;
     }
-    .rules-list { margin: 8px 0 0; padding-right: 18px; color: var(--muted); font-size: 0.92rem; line-height: 1.7; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 0.78rem; background: rgba(34, 197, 94, 0.15); color: #86efac; margin-right: 6px; }
   </style>
 </head>
 <body>
@@ -95,48 +110,48 @@
     <div class="card">
       <div class="top">
         <div>
-          <h1>Prime System — متتبع الانضباط <span class="badge">3APIC • 18/20</span></h1>
-          <div class="sub" id="dateLine">الجمعة 1 يناير 2027 • إفاقة 06:00 • حفظ محلي (localStorage)</div>
+          <h1>Prime System — متتبع الانضباط</h1>
+          <div class="sub">كل حاجة في سطر بوحدها • كوشاج مستقل لكل عنصر • حفظ محلي (localStorage)</div>
         </div>
-        <div class="progress-pill" id="progressPill">0 / 0 مكتمل (0%)</div>
+        <div class="progress-pill" id="progressPill">0 / 0 (0%)</div>
       </div>
       <div class="days" id="daysBar"></div>
     </div>
 
     <div class="grid">
       <div class="card">
-        <h2 style="margin:0 0 12px" id="dayHeading">جدول اليوم</h2>
-        <div id="tasksList"></div>
+        <h2 style="margin:0 0 12px" id="dayHeading">اليوم</h2>
+        <div class="tasks-list" id="tasksList"></div>
       </div>
 
       <div style="display:grid; gap:16px;">
         <div class="card">
-          <h2 style="margin:0 0 10px">مؤقت الحصة (Time-boxing)</h2>
+          <h2 style="margin:0 0 10px">مؤقت الحصة</h2>
           <div class="timer-box">
             <div class="timer" id="timerDisplay">120:00</div>
-            <div class="sub" id="bonusStatus">استثناء 25د للتمارين الطويلة: متاح مرة واحدة</div>
+            <div class="sub" id="bonusStatus">استثناء 25د: متاح مرة واحدة</div>
             <div class="controls">
               <button class="primary" id="startBtn">بدء</button>
               <button id="pauseBtn">إيقاف</button>
               <button id="resetBtn">إعادة</button>
-              <button class="warn" id="bonusBtn">+25د استثناء</button>
+              <button class="warn" id="bonusBtn">+25د</button>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <h2 style="margin:0 0 10px">تقييد آخر النهار (30 ثانية)</h2>
+          <h2 style="margin:0 0 10px">تقييد آخر النهار</h2>
           <div class="field">
             <label>شنو نجح في وقتو؟</label>
-            <input type="text" id="logSuccess" placeholder="مثال: كملت مراجعة الفرنسية بلا تشتت" />
+            <input type="text" id="logSuccess" />
           </div>
           <div class="field">
             <label>فين تسرّب الوقت؟</label>
-            <input type="text" id="logLeak" placeholder="مثال: 10د زيادة قبل البدء" />
+            <input type="text" id="logLeak" />
           </div>
           <div class="field">
             <label>القاعدة المضادة لغد</label>
-            <input type="text" id="logRule" placeholder="مثال: نغلق يوتيوب قبل 06:00" />
+            <input type="text" id="logRule" />
           </div>
           <div class="controls" style="justify-content:flex-start;">
             <button class="primary" id="saveLogBtn">حفظ اليوم</button>
@@ -147,97 +162,145 @@
         </div>
       </div>
     </div>
-
-    <div class="card">
-      <h2 style="margin:0 0 8px">الثوابت غير القابلة للتفاوض والتطوير الذاتي</h2>
-      <ul class="rules-list">
-        <li><strong>الحد الأقصى للبيسي:</strong> 30 دقيقة في اليوم بدون يوتيوب عشوائي.</li>
-        <li><strong>القراءة قبل النوم:</strong> 5 صفحات يومياً + تحضير حوايج وحقيبة الغد.</li>
-        <li><strong>دفتر الأخطاء:</strong> 5 دقائق لتسجيل فخ واحد أو قاعدة مضادة.</li>
-        <li><strong>أولوية المهارات:</strong> بايثون (الأساسيات ومشروع مصغر) ← المونتاج ← التواصل والتفاوض.</li>
-        <li><strong>المراجعة الشهرية:</strong> آخر سبت في الشهر (45 دقيقة: نسبة الإنجاز، أكثر غلطة، تعديل واحد، قاعدة مضادة).</li>
-      </ul>
-    </div>
   </div>
 
   <script>
     const SCHEDULE = {
       Monday: {
         label: "الإثنين",
-        shower: true,
-        tasks: [
-          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "بداية منضبطة بدون تأجيل" },
-          { id: "school", title: "المدرسة: 08:00–12:00 (سبور، إنجليزية) | 14:00–18:00 (إسلامية، اجتماعيات، ماط)", meta: "رجوع 12:30 • خروج 13:30 • رجوع 18:30" },
-          { id: "study", title: "مراجعة 60د (+25د استثناء عند الحاجة)", meta: "Conjugaison فرنسية + مصطلحات الاجتماعيات" },
-          { id: "sport", title: "كالستينيكس (20–30د) + تواصل/إلقاء (15د)", meta: "ملخص بصوت واضح" },
-          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        items: [
+          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 سبور" },
+          { id: "m2", tag: "مدرسة", text: "08:00–12:00 إنجليزية" },
+          { id: "m3", tag: "تنقل", text: "رجوع 12:30 / خروج 13:30" },
+          { id: "m4", tag: "مدرسة", text: "14:00–18:00 تربية إسلامية" },
+          { id: "m5", tag: "مدرسة", text: "14:00–18:00 اجتماعيات (1س)" },
+          { id: "m6", tag: "مدرسة", text: "14:00–18:00 رياضيات (1س)" },
+          { id: "m7", tag: "تنقل", text: "رجوع 18:30" },
+          { id: "r1", tag: "مراجعة", text: "فرنسية Conjugaison" },
+          { id: "r2", tag: "مراجعة", text: "مصطلحات الاجتماعيات" },
+          { id: "r3", tag: "استثناء", text: "25د تمارين طويلة (إلى احتاجيتي)" },
+          { id: "s1", tag: "رياضة", text: "كالستينيكس (20–30د)" },
+          { id: "sk1", tag: "مهارة", text: "تواصل وإلقاء (15د)" },
+          { id: "n1", tag: "نظافة", text: "تدواش" },
+          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
+          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
+          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
+          { id: "n5", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
+          { id: "n6", tag: "ختام", text: "تقييد النهار" }
         ]
       },
       Tuesday: {
         label: "الثلاثاء",
-        shower: false,
-        tasks: [
-          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "انطلاق مباشر" },
-          { id: "school", title: "المدرسة: 08:00–12:00 (ماط، فيزيك) | 14:00–18:00 (عربية، SVT)", meta: "رجوع 18:30" },
-          { id: "study", title: "مراجعة 60د (+25د استثناء عند الحاجة)", meta: "قواعد/إعراب العربية + مراجعة أخطاء آخر فرض" },
-          { id: "sport", title: "كالستينيكس / مواي طاي + بايثون (30د)", meta: "استرجاع الأساسيات" },
-          { id: "night", title: "بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        items: [
+          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 رياضيات" },
+          { id: "m2", tag: "مدرسة", text: "08:00–12:00 فيزياء" },
+          { id: "m3", tag: "مدرسة", text: "14:00–18:00 عربية" },
+          { id: "m4", tag: "مدرسة", text: "14:00–18:00 SVT" },
+          { id: "m5", tag: "تنقل", text: "رجوع 18:30" },
+          { id: "r1", tag: "مراجعة", text: "قواعد وإعراب العربية" },
+          { id: "r2", tag: "مراجعة", text: "مراجعة أخطاء آخر فرض" },
+          { id: "r3", tag: "استثناء", text: "25د تمارين طويلة (إلى احتاجيتي)" },
+          { id: "s1", tag: "رياضة", text: "كالستينيكس / مواي طاي" },
+          { id: "sk1", tag: "مهارة", text: "بايثون (30د)" },
+          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
+          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
+          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
+          { id: "n5", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
+          { id: "n6", tag: "ختام", text: "تقييد النهار" }
         ]
       },
       Wednesday: {
         label: "الأربعاء",
-        shower: true,
-        tasks: [
-          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "صباح مركّز" },
-          { id: "school", title: "المدرسة: 08:00–12:00 (فرنسية، ماط ×2)", meta: "العشية خاوية" },
-          { id: "study", title: "مراجعة 120د (+25د استثناء عند الحاجة)", meta: "تمارين ماط/فيزيك بفكرة + Production écrite" },
-          { id: "sport", title: "جري + مهارات رياضية مضبوطة", meta: "تقدم آمن بدون مخاطرة" },
-          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        items: [
+          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 فرنسية" },
+          { id: "m2", tag: "مدرسة", text: "08:00–12:00 رياضيات (حصتان)" },
+          { id: "r1", tag: "مراجعة", text: "تمارين رياضيات/فيزياء بفكرة" },
+          { id: "r2", tag: "مراجعة", text: "Production écrite" },
+          { id: "r3", tag: "استثناء", text: "25د تمارين طويلة (إلى احتاجيتي)" },
+          { id: "s1", tag: "رياضة", text: "جري" },
+          { id: "s2", tag: "رياضة", text: "مهارات رياضية مضبوطة" },
+          { id: "n1", tag: "نظافة", text: "تدواش" },
+          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
+          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
+          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
+          { id: "n5", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
+          { id: "n6", tag: "ختام", text: "تقييد النهار" }
         ]
       },
       Thursday: {
         label: "الخميس",
-        shower: false,
-        tasks: [
-          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "التزام بالوقت حرفياً" },
-          { id: "school", title: "المدرسة: 08:00–12:00 (معلوماتيات، اجتماعيات) | 14:00–18:00 (SVT، فيزيك، فرنسية)", meta: "رجوع 18:30" },
-          { id: "study", title: "مراجعة 60د (+25د استثناء عند الحاجة)", meta: "إنجليزية + تصحيح أخطاء الأسبوع" },
-          { id: "sport", title: "كالستينيكس + مونتاج/تفاوض (20د)", meta: "إيقاع أو تحليل حوار" },
-          { id: "night", title: "بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        items: [
+          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 معلوماتيات" },
+          { id: "m2", tag: "مدرسة", text: "08:00–12:00 اجتماعيات" },
+          { id: "m3", tag: "مدرسة", text: "14:00–18:00 SVT (1س)" },
+          { id: "m4", tag: "مدرسة", text: "14:00–18:00 فيزياء (1س)" },
+          { id: "m5", tag: "مدرسة", text: "14:00–18:00 فرنسية (2س)" },
+          { id: "m6", tag: "تنقل", text: "رجوع 18:30" },
+          { id: "r1", tag: "مراجعة", text: "إنجليزية" },
+          { id: "r2", tag: "مراجعة", text: "تصحيح أخطاء الأسبوع" },
+          { id: "s1", tag: "رياضة", text: "كالستينيكس" },
+          { id: "sk1", tag: "مهارة", text: "مونتاج / تفاوض (20د)" },
+          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
+          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
+          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
+          { id: "n5", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
+          { id: "n6", tag: "ختام", text: "تقييد النهار" }
         ]
       },
       Friday: {
         label: "الجمعة",
-        shower: true,
-        tasks: [
-          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "بداية يوم الجمعة" },
-          { id: "school", title: "المدرسة: 08:00–12:00 (عربية، فرنسية ×2)", meta: "العشية خاوية" },
-          { id: "study", title: "مراجعة 120د (+25د استثناء عند الحاجة)", meta: "تعبير عربي + تصريف وصياغة فرنسية" },
-          { id: "sport", title: "جري + بايثون (45د مشروع مصغر)", meta: "بناء أداة التتبع" },
-          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "مراجعة أسبوعية وتحضير الغد" }
+        items: [
+          { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
+          { id: "m1", tag: "مدرسة", text: "08:00–12:00 عربية" },
+          { id: "m2", tag: "مدرسة", text: "08:00–12:00 فرنسية (حصتان)" },
+          { id: "r1", tag: "مراجعة", text: "تعبير عربي" },
+          { id: "r2", tag: "مراجعة", text: "تصريف وصياغة فرنسية" },
+          { id: "r3", tag: "استثناء", text: "25د تمارين طويلة (إلى احتاجيتي)" },
+          { id: "s1", tag: "رياضة", text: "جري" },
+          { id: "sk1", tag: "مهارة", text: "بايثون (45د مشروع مصغر)" },
+          { id: "n1", tag: "نظافة", text: "تدواش" },
+          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
+          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
+          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
+          { id: "n5", tag: "ختام", text: "مراجعة أسبوعية وتحضير الغد" },
+          { id: "n6", tag: "ختام", text: "تقييد النهار" }
         ]
       },
       Saturday: {
         label: "السبت",
-        shower: true,
-        tasks: [
-          { id: "exam", title: "امتحان محلي/تجريبي (2.5س–3س)", meta: "إنجاز بالوقت + تصحيح الأخطاء والقاعدة المضادة" },
-          { id: "swim", title: "سباحة (13:00–14:00) + مرونة", meta: "إضافة تدقيق شهري إذا كان آخر سبت" },
-          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        items: [
+          { id: "r1", tag: "امتحان", text: "امتحان محلي/تجريبي (2.5س–3س)" },
+          { id: "r2", tag: "تصحيح", text: "تصحيح الأخطاء والقاعدة المضادة" },
+          { id: "s1", tag: "سباحة", text: "سباحة (13:00–14:00)" },
+          { id: "s2", tag: "رياضة", text: "مرونة" },
+          { id: "m1", tag: "شهري", text: "تدقيق شهري 45د (آخر سبت)" },
+          { id: "n1", tag: "نظافة", text: "تدواش" },
+          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
+          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
+          { id: "n4", tag: "قراءة", text: "قراءة 5 صفحات" },
+          { id: "n5", tag: "ختام", text: "تقييد النهار وتحضير الغد" }
         ]
       },
       Sunday: {
         label: "الأحد",
-        shower: true,
-        tasks: [
-          { id: "catchup", title: "تدارك خفيف (اختياري)", meta: "تعويض نقطة ناقصة فقط" },
-          { id: "swim", title: "سباحة (13:00–14:00) + استرجاع ذهني", meta: "تهيئة الأسبوع" },
-          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + تحضير الاثنين", meta: "صفر تأجيل" }
+        items: [
+          { id: "r1", tag: "تدارك", text: "تدارك خفيف (اختياري)" },
+          { id: "s1", tag: "سباحة", text: "سباحة (13:00–14:00)" },
+          { id: "s2", tag: "راحة", text: "استرجاع ذهني" },
+          { id: "n1", tag: "نظافة", text: "تدواش" },
+          { id: "n2", tag: "بيسي", text: "بيسي 30د (بلا يوتيوب عشوائي)" },
+          { id: "n3", tag: "أخطاء", text: "دفتر الأخطاء (5د)" },
+          { id: "n4", tag: "ختام", text: "تحضير الاثنين" },
+          { id: "n5", tag: "ختام", text: "تقييد النهار" }
         ]
       }
     };
 
-    const STORAGE_KEY = "prime_system_v2_data";
+    const STORAGE_KEY = "prime_system_v3_lines";
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
       activeDay: "Friday",
       checks: {},
@@ -258,7 +321,7 @@
       Object.entries(SCHEDULE).forEach(([key, day]) => {
         const btn = document.createElement("button");
         btn.className = "day-btn" + (state.activeDay === key ? " active" : "");
-        btn.textContent = day.label + (day.shower ? " • تدواش" : "");
+        btn.textContent = day.label;
         btn.onclick = () => { state.activeDay = key; saveState(); renderAll(); };
         bar.appendChild(btn);
       });
@@ -267,36 +330,34 @@
     function renderTasks() {
       const dayKey = state.activeDay;
       const day = SCHEDULE[dayKey];
-      document.getElementById("dayHeading").textContent = `جدول ${day.label}`;
+      document.getElementById("dayHeading").textContent = day.label;
       const list = document.getElementById("tasksList");
       list.innerHTML = "";
       const dayChecks = state.checks[dayKey] || {};
       let done = 0;
 
-      day.tasks.forEach(t => {
-        const checked = !!dayChecks[t.id];
+      day.items.forEach(item => {
+        const checked = !!dayChecks[item.id];
         if (checked) done++;
         const row = document.createElement("label");
-        row.className = "task";
+        row.className = "task-row" + (checked ? " done" : "");
         row.innerHTML = `
           <input type="checkbox" ${checked ? "checked" : ""} />
-          <div>
-            <div class="task-title">${t.title}</div>
-            <div class="task-meta">${t.meta}</div>
-          </div>
+          <span class="task-text">${item.text}</span>
+          <span class="task-tag">${item.tag}</span>
         `;
         row.querySelector("input").onchange = (e) => {
           state.checks[dayKey] = state.checks[dayKey] || {};
-          state.checks[dayKey][t.id] = e.target.checked;
+          state.checks[dayKey][item.id] = e.target.checked;
           saveState();
           renderTasks();
         };
         list.appendChild(row);
       });
 
-      const total = day.tasks.length;
+      const total = day.items.length;
       const pct = total ? Math.round((done / total) * 100) : 0;
-      document.getElementById("progressPill").textContent = `${done} / ${total} مكتمل (${pct}%)`;
+      document.getElementById("progressPill").textContent = `${done} / ${total} (${pct}%)`;
     }
 
     function renderLogsAndBonus() {
@@ -307,9 +368,7 @@
       document.getElementById("logRule").value = log.rule || "";
 
       const used = !!state.bonusUsed[dayKey];
-      document.getElementById("bonusStatus").textContent = used
-        ? "استثناء 25د للتمارين الطويلة: مستعمل اليوم"
-        : "استثناء 25د للتمارين الطويلة: متاح مرة واحدة";
+      document.getElementById("bonusStatus").textContent = used ? "استثناء 25د: مستعمل اليوم" : "استثناء 25د: متاح مرة واحدة";
       document.getElementById("bonusBtn").disabled = used;
     }
 
