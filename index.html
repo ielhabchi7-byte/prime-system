@@ -34,6 +34,7 @@
       padding: 18px;
     }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+    .top-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     h1 { margin: 0; font-size: 1.3rem; }
     .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
     .days { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -103,6 +104,17 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 8px 14px; border-radius: 999px; font-weight: 700;
     }
+    .sync-pill {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+    }
+    .sync-pill.ok {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
   </style>
 </head>
 <body>
@@ -111,9 +123,13 @@
       <div class="top">
         <div>
           <h1>Prime System — 3APIC (18/20) • Pilot & Swimmer</h1>
-          <div class="sub">السكيل النشطة: بايثون • كل سطر بكوشاج بوحدو • حفظ محلي (localStorage)</div>
+          <div class="sub">السكيل النشطة: بايثون • كل سطر بكوشاج بوحدو • حفظ محلي + مزامنة Supabase</div>
         </div>
-        <div class="progress-pill" id="progressPill">0 / 0 (0%)</div>
+        <div class="top-right">
+          <div class="sync-pill" id="syncPill">جاري الاتصال...</div>
+          <button id="syncNowBtn">مزامنة الآن</button>
+          <div class="progress-pill" id="progressPill">0 / 0 (0%)</div>
+        </div>
       </div>
       <div class="days" id="daysBar"></div>
     </div>
@@ -165,6 +181,17 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://ttrbsxcumvxytvfafjt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_IAy90RV1qf8Xgkq_8MfFPA_y9q1QF4e";
+    const PRIME_USER_ID = "prime_3apic";
+
+    const SB_HEADERS = {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    };
+
     const NIGHT_ROUTINE = [
       { id: "face_n", tag: "ليل", text: "غسل الوجه" },
       { id: "teeth_n", tag: "ليل", text: "غسل الأسنان" },
@@ -282,14 +309,61 @@
       activeDay: "Friday",
       checks: {},
       logs: {},
-      bonusUsed: {}
+      bonusUsed: {},
+      remainingSec: 120 * 60
     };
 
-    let remainingSec = 120 * 60;
+    let remainingSec = typeof state.remainingSec === "number" ? state.remainingSec : 120 * 60;
     let intervalId = null;
 
-    function saveState() {
+    function setSyncPill(ok, text) {
+      const el = document.getElementById("syncPill");
+      el.classList.toggle("ok", !!ok);
+      el.textContent = text;
+    }
+
+    function saveState(syncRemote = true) {
+      state.remainingSec = remainingSec;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (syncRemote) syncToServer();
+    }
+
+    async function loadFromServer() {
+      setSyncPill(false, "جاري الجلب...");
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/user_state?user_id=eq.${encodeURIComponent(PRIME_USER_ID)}&select=state_json,updated_at`;
+        const res = await fetch(url, { headers: SB_HEADERS });
+        if (!res.ok) throw new Error("fetch failed");
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length && rows[0].state_json) {
+          state = { ...state, ...rows[0].state_json };
+          if (typeof state.remainingSec === "number") remainingSec = state.remainingSec;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+        setSyncPill(true, "متصل بالسيرفر ✓");
+      } catch {
+        setSyncPill(false, "وضع محلي فقط");
+      }
+    }
+
+    async function syncToServer() {
+      setSyncPill(false, "جاري الحفظ...");
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/user_state?on_conflict=user_id`, {
+          method: "POST",
+          headers: SB_HEADERS,
+          body: JSON.stringify([{
+            user_id: PRIME_USER_ID,
+            state_json: state,
+            updated_at: new Date().toISOString()
+          }])
+        });
+        if (!res.ok) throw new Error("sync failed");
+        setSyncPill(true, "محفوظ في السيرفر ✓");
+      } catch {
+        setSyncPill(false, "محفوظ محلياً");
+      }
     }
 
     function renderDays() {
@@ -299,7 +373,7 @@
         const btn = document.createElement("button");
         btn.className = "day-btn" + (state.activeDay === key ? " active" : "");
         btn.textContent = day.label;
-        btn.onclick = () => { state.activeDay = key; saveState(); renderAll(); };
+        btn.onclick = () => { state.activeDay = key; saveState(false); renderAll(); };
         bar.appendChild(btn);
       });
     }
@@ -326,7 +400,7 @@
         row.querySelector("input").onchange = (e) => {
           state.checks[dayKey] = state.checks[dayKey] || {};
           state.checks[dayKey][item.id] = e.target.checked;
-          saveState();
+          saveState(true);
           renderTasks();
         };
         list.appendChild(row);
@@ -344,7 +418,7 @@
       document.getElementById("logLeak").value = log.leak || "";
       document.getElementById("logRule").value = log.rule || "";
 
-      const used = !!state.bonusUsed[dayKey];
+      const used = !!(state.bonusUsed && state.bonusUsed[dayKey]);
       document.getElementById("bonusStatus").textContent = used ? "استثناء 25د: مستعمل اليوم" : "استثناء 25د: متاح مرة واحدة";
       document.getElementById("bonusBtn").disabled = used;
     }
@@ -362,21 +436,31 @@
       renderTimer();
     }
 
+    document.getElementById("syncNowBtn").onclick = () => saveState(true);
+
     document.getElementById("startBtn").onclick = () => {
       if (intervalId) return;
       intervalId = setInterval(() => {
-        if (remainingSec > 0) { remainingSec--; renderTimer(); }
-        else { clearInterval(intervalId); intervalId = null; }
+        if (remainingSec > 0) {
+          remainingSec--;
+          renderTimer();
+          if (remainingSec % 30 === 0) saveState(false);
+        } else {
+          clearInterval(intervalId);
+          intervalId = null;
+          saveState(true);
+        }
       }, 1000);
     };
-    document.getElementById("pauseBtn").onclick = () => { clearInterval(intervalId); intervalId = null; };
-    document.getElementById("resetBtn").onclick = () => { clearInterval(intervalId); intervalId = null; remainingSec = 120 * 60; renderTimer(); };
+    document.getElementById("pauseBtn").onclick = () => { clearInterval(intervalId); intervalId = null; saveState(true); };
+    document.getElementById("resetBtn").onclick = () => { clearInterval(intervalId); intervalId = null; remainingSec = 120 * 60; renderTimer(); saveState(true); };
     document.getElementById("bonusBtn").onclick = () => {
       const dayKey = state.activeDay;
+      state.bonusUsed = state.bonusUsed || {};
       if (state.bonusUsed[dayKey]) return;
       remainingSec += 25 * 60;
       state.bonusUsed[dayKey] = true;
-      saveState();
+      saveState(true);
       renderLogsAndBonus();
       renderTimer();
     };
@@ -389,8 +473,8 @@
         rule: document.getElementById("logRule").value.trim(),
         updatedAt: new Date().toISOString()
       };
-      saveState();
-      alert("تم حفظ سجل اليوم محلياً.");
+      saveState(true);
+      alert("تم حفظ سجل اليوم محلياً ومزامنته مع السيرفر.");
     };
 
     document.getElementById("exportBtn").onclick = () => {
@@ -411,7 +495,8 @@
       reader.onload = () => {
         try {
           state = JSON.parse(reader.result);
-          saveState();
+          if (typeof state.remainingSec === "number") remainingSec = state.remainingSec;
+          saveState(true);
           renderAll();
           alert("تم استيراد النسخة الاحتياطية بنجاح.");
         } catch { alert("ملف JSON غير صالح."); }
@@ -420,6 +505,7 @@
     };
 
     renderAll();
+    loadFromServer();
   </script>
 </body>
 </html>
