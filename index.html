@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Prime System — متتبع الانضباط</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+    }
+    .app { max-width: 1050px; margin: 0 auto; display: grid; gap: 16px; }
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(8px);
+    }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .days { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .day-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .day-btn.active { background: var(--accent); color: #061224; border-color: transparent; }
+    .grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 16px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .task {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 12px; border-radius: 14px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .task input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-2); cursor: pointer; }
+    .task-title { font-weight: 700; }
+    .task-meta { color: var(--muted); font-size: 0.86rem; margin-top: 3px; }
+    .timer-box { text-align: center; padding: 14px; border-radius: 16px; background: var(--card-2); border: 1px solid var(--border); }
+    .timer { font-size: 3rem; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary { background: var(--accent-2); color: #052e16; border: none; }
+    button.warn { background: var(--warn); color: #1f1300; border: none; }
+    .field { display: grid; gap: 6px; margin-bottom: 10px; }
+    label { font-size: 0.88rem; color: var(--muted); }
+    input[type="text"], textarea {
+      width: 100%; border-radius: 11px; border: 1px solid var(--border);
+      background: #0b1220; color: var(--text); padding: 10px; font-family: inherit;
+    }
+    .progress-pill {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 8px 14px; border-radius: 999px; font-weight: 700;
+    }
+    .rules-list { margin: 8px 0 0; padding-right: 18px; color: var(--muted); font-size: 0.92rem; line-height: 1.7; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 0.78rem; background: rgba(34, 197, 94, 0.15); color: #86efac; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1>Prime System — متتبع الانضباط <span class="badge">3APIC • 18/20</span></h1>
+          <div class="sub" id="dateLine">الجمعة 1 يناير 2027 • إفاقة 06:00 • حفظ محلي (localStorage)</div>
+        </div>
+        <div class="progress-pill" id="progressPill">0 / 0 مكتمل (0%)</div>
+      </div>
+      <div class="days" id="daysBar"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 style="margin:0 0 12px" id="dayHeading">جدول اليوم</h2>
+        <div id="tasksList"></div>
+      </div>
+
+      <div style="display:grid; gap:16px;">
+        <div class="card">
+          <h2 style="margin:0 0 10px">مؤقت الحصة (Time-boxing)</h2>
+          <div class="timer-box">
+            <div class="timer" id="timerDisplay">120:00</div>
+            <div class="sub" id="bonusStatus">استثناء 25د للتمارين الطويلة: متاح مرة واحدة</div>
+            <div class="controls">
+              <button class="primary" id="startBtn">بدء</button>
+              <button id="pauseBtn">إيقاف</button>
+              <button id="resetBtn">إعادة</button>
+              <button class="warn" id="bonusBtn">+25د استثناء</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 10px">تقييد آخر النهار (30 ثانية)</h2>
+          <div class="field">
+            <label>شنو نجح في وقتو؟</label>
+            <input type="text" id="logSuccess" placeholder="مثال: كملت مراجعة الفرنسية بلا تشتت" />
+          </div>
+          <div class="field">
+            <label>فين تسرّب الوقت؟</label>
+            <input type="text" id="logLeak" placeholder="مثال: 10د زيادة قبل البدء" />
+          </div>
+          <div class="field">
+            <label>القاعدة المضادة لغد</label>
+            <input type="text" id="logRule" placeholder="مثال: نغلق يوتيوب قبل 06:00" />
+          </div>
+          <div class="controls" style="justify-content:flex-start;">
+            <button class="primary" id="saveLogBtn">حفظ اليوم</button>
+            <button id="exportBtn">تصدير JSON</button>
+            <button id="importBtn">استيراد JSON</button>
+            <input type="file" id="importFile" accept="application/json" style="display:none" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px">الثوابت غير القابلة للتفاوض والتطوير الذاتي</h2>
+      <ul class="rules-list">
+        <li><strong>الحد الأقصى للبيسي:</strong> 30 دقيقة في اليوم بدون يوتيوب عشوائي.</li>
+        <li><strong>القراءة قبل النوم:</strong> 5 صفحات يومياً + تحضير حوايج وحقيبة الغد.</li>
+        <li><strong>دفتر الأخطاء:</strong> 5 دقائق لتسجيل فخ واحد أو قاعدة مضادة.</li>
+        <li><strong>أولوية المهارات:</strong> بايثون (الأساسيات ومشروع مصغر) ← المونتاج ← التواصل والتفاوض.</li>
+        <li><strong>المراجعة الشهرية:</strong> آخر سبت في الشهر (45 دقيقة: نسبة الإنجاز، أكثر غلطة، تعديل واحد، قاعدة مضادة).</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const SCHEDULE = {
+      Monday: {
+        label: "الإثنين",
+        shower: true,
+        tasks: [
+          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "بداية منضبطة بدون تأجيل" },
+          { id: "school", title: "المدرسة: 08:00–12:00 (سبور، إنجليزية) | 14:00–18:00 (إسلامية، اجتماعيات، ماط)", meta: "رجوع 12:30 • خروج 13:30 • رجوع 18:30" },
+          { id: "study", title: "مراجعة 60د (+25د استثناء عند الحاجة)", meta: "Conjugaison فرنسية + مصطلحات الاجتماعيات" },
+          { id: "sport", title: "كالستينيكس (20–30د) + تواصل/إلقاء (15د)", meta: "ملخص بصوت واضح" },
+          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        ]
+      },
+      Tuesday: {
+        label: "الثلاثاء",
+        shower: false,
+        tasks: [
+          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "انطلاق مباشر" },
+          { id: "school", title: "المدرسة: 08:00–12:00 (ماط، فيزيك) | 14:00–18:00 (عربية، SVT)", meta: "رجوع 18:30" },
+          { id: "study", title: "مراجعة 60د (+25د استثناء عند الحاجة)", meta: "قواعد/إعراب العربية + مراجعة أخطاء آخر فرض" },
+          { id: "sport", title: "كالستينيكس / مواي طاي + بايثون (30د)", meta: "استرجاع الأساسيات" },
+          { id: "night", title: "بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        ]
+      },
+      Wednesday: {
+        label: "الأربعاء",
+        shower: true,
+        tasks: [
+          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "صباح مركّز" },
+          { id: "school", title: "المدرسة: 08:00–12:00 (فرنسية، ماط ×2)", meta: "العشية خاوية" },
+          { id: "study", title: "مراجعة 120د (+25د استثناء عند الحاجة)", meta: "تمارين ماط/فيزيك بفكرة + Production écrite" },
+          { id: "sport", title: "جري + مهارات رياضية مضبوطة", meta: "تقدم آمن بدون مخاطرة" },
+          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        ]
+      },
+      Thursday: {
+        label: "الخميس",
+        shower: false,
+        tasks: [
+          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "التزام بالوقت حرفياً" },
+          { id: "school", title: "المدرسة: 08:00–12:00 (معلوماتيات، اجتماعيات) | 14:00–18:00 (SVT، فيزيك، فرنسية)", meta: "رجوع 18:30" },
+          { id: "study", title: "مراجعة 60د (+25د استثناء عند الحاجة)", meta: "إنجليزية + تصحيح أخطاء الأسبوع" },
+          { id: "sport", title: "كالستينيكس + مونتاج/تفاوض (20د)", meta: "إيقاع أو تحليل حوار" },
+          { id: "night", title: "بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        ]
+      },
+      Friday: {
+        label: "الجمعة",
+        shower: true,
+        tasks: [
+          { id: "wake", title: "إفاقة وتجهيز 06:00", meta: "بداية يوم الجمعة" },
+          { id: "school", title: "المدرسة: 08:00–12:00 (عربية، فرنسية ×2)", meta: "العشية خاوية" },
+          { id: "study", title: "مراجعة 120د (+25د استثناء عند الحاجة)", meta: "تعبير عربي + تصريف وصياغة فرنسية" },
+          { id: "sport", title: "جري + بايثون (45د مشروع مصغر)", meta: "بناء أداة التتبع" },
+          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "مراجعة أسبوعية وتحضير الغد" }
+        ]
+      },
+      Saturday: {
+        label: "السبت",
+        shower: true,
+        tasks: [
+          { id: "exam", title: "امتحان محلي/تجريبي (2.5س–3س)", meta: "إنجاز بالوقت + تصحيح الأخطاء والقاعدة المضادة" },
+          { id: "swim", title: "سباحة (13:00–14:00) + مرونة", meta: "إضافة تدقيق شهري إذا كان آخر سبت" },
+          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + قراءة 5 صفحات", meta: "تقييد النهار وتحضير الغد" }
+        ]
+      },
+      Sunday: {
+        label: "الأحد",
+        shower: true,
+        tasks: [
+          { id: "catchup", title: "تدارك خفيف (اختياري)", meta: "تعويض نقطة ناقصة فقط" },
+          { id: "swim", title: "سباحة (13:00–14:00) + استرجاع ذهني", meta: "تهيئة الأسبوع" },
+          { id: "night", title: "تدواش + بيسي 30د + دفتر الأخطاء 5د + تحضير الاثنين", meta: "صفر تأجيل" }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "prime_system_v2_data";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      activeDay: "Friday",
+      checks: {},
+      logs: {},
+      bonusUsed: {}
+    };
+
+    let remainingSec = 120 * 60;
+    let intervalId = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderDays() {
+      const bar = document.getElementById("daysBar");
+      bar.innerHTML = "";
+      Object.entries(SCHEDULE).forEach(([key, day]) => {
+        const btn = document.createElement("button");
+        btn.className = "day-btn" + (state.activeDay === key ? " active" : "");
+        btn.textContent = day.label + (day.shower ? " • تدواش" : "");
+        btn.onclick = () => { state.activeDay = key; saveState(); renderAll(); };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderTasks() {
+      const dayKey = state.activeDay;
+      const day = SCHEDULE[dayKey];
+      document.getElementById("dayHeading").textContent = `جدول ${day.label}`;
+      const list = document.getElementById("tasksList");
+      list.innerHTML = "";
+      const dayChecks = state.checks[dayKey] || {};
+      let done = 0;
+
+      day.tasks.forEach(t => {
+        const checked = !!dayChecks[t.id];
+        if (checked) done++;
+        const row = document.createElement("label");
+        row.className = "task";
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? "checked" : ""} />
+          <div>
+            <div class="task-title">${t.title}</div>
+            <div class="task-meta">${t.meta}</div>
+          </div>
+        `;
+        row.querySelector("input").onchange = (e) => {
+          state.checks[dayKey] = state.checks[dayKey] || {};
+          state.checks[dayKey][t.id] = e.target.checked;
+          saveState();
+          renderTasks();
+        };
+        list.appendChild(row);
+      });
+
+      const total = day.tasks.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progressPill").textContent = `${done} / ${total} مكتمل (${pct}%)`;
+    }
+
+    function renderLogsAndBonus() {
+      const dayKey = state.activeDay;
+      const log = state.logs[dayKey] || {};
+      document.getElementById("logSuccess").value = log.success || "";
+      document.getElementById("logLeak").value = log.leak || "";
+      document.getElementById("logRule").value = log.rule || "";
+
+      const used = !!state.bonusUsed[dayKey];
+      document.getElementById("bonusStatus").textContent = used
+        ? "استثناء 25د للتمارين الطويلة: مستعمل اليوم"
+        : "استثناء 25د للتمارين الطويلة: متاح مرة واحدة";
+      document.getElementById("bonusBtn").disabled = used;
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+      const s = String(remainingSec % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function renderAll() {
+      renderDays();
+      renderTasks();
+      renderLogsAndBonus();
+      renderTimer();
+    }
+
+    document.getElementById("startBtn").onclick = () => {
+      if (intervalId) return;
+      intervalId = setInterval(() => {
+        if (remainingSec > 0) { remainingSec--; renderTimer(); }
+        else { clearInterval(intervalId); intervalId = null; }
+      }, 1000);
+    };
+    document.getElementById("pauseBtn").onclick = () => { clearInterval(intervalId); intervalId = null; };
+    document.getElementById("resetBtn").onclick = () => { clearInterval(intervalId); intervalId = null; remainingSec = 120 * 60; renderTimer(); };
+    document.getElementById("bonusBtn").onclick = () => {
+      const dayKey = state.activeDay;
+      if (state.bonusUsed[dayKey]) return;
+      remainingSec += 25 * 60;
+      state.bonusUsed[dayKey] = true;
+      saveState();
+      renderLogsAndBonus();
+      renderTimer();
+    };
+
+    document.getElementById("saveLogBtn").onclick = () => {
+      const dayKey = state.activeDay;
+      state.logs[dayKey] = {
+        success: document.getElementById("logSuccess").value.trim(),
+        leak: document.getElementById("logLeak").value.trim(),
+        rule: document.getElementById("logRule").value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      saveState();
+      alert("تم حفظ سجل اليوم محلياً.");
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "prime-system-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          saveState();
+          renderAll();
+          alert("تم استيراد النسخة الاحتياطية بنجاح.");
+        } catch { alert("ملف JSON غير صالح."); }
+      };
+      reader.readAsText(file);
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
