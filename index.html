@@ -3,561 +3,335 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Prime System — 3APIC (18/20) • Pilot & Swimmer</title>
+  <title>Prime System — 3APIC</title>
   <style>
     :root {
-      --bg: #07101f;
-      --card: #0f172a;
-      --card-2: #172554;
-      --row: rgba(30, 58, 138, 0.28);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
+      --bg: #050b18;
+      --panel: #0c172e;
+      --panel-2: #112244;
+      --border: #1e3a6d;
+      --text: #eef4ff;
+      --muted: #93a9d1;
+      --accent: #3b82f6;
+      --accent-2: #06b6d4;
+      --ok: #10b981;
       --warn: #f59e0b;
-      --border: rgba(56, 189, 248, 0.22);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #1d4ed8 0%, #0b1630 35%, var(--bg) 75%);
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #10254c 0%, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
       padding: 18px;
     }
-    .app { max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .top {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px;
+    }
+    .title h1 { margin: 0; font-size: 1.25rem; }
+    .title p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .pill {
+      padding: 7px 12px; border-radius: 999px; font-size: 0.85rem;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--accent-2);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
     .card {
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
     }
-    .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
-    h1 { margin: 0; font-size: 1.32rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .days { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .day-btn {
-      border: 1px solid var(--border);
-      background: rgba(23, 37, 84, 0.65);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 700;
-      transition: 0.15s ease;
-    }
-    .day-btn:hover { border-color: var(--accent); }
-    .day-btn.active { background: var(--accent); color: #041122; border-color: transparent; }
-
-    .grid { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 16px; }
-    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
-
-    .quick-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .quick-btn {
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.14);
-      color: #e0f2fe;
-      padding: 7px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-    .quick-btn:hover { background: rgba(56, 189, 248, 0.28); }
-
-    .tasks-list { display: flex; flex-direction: column; gap: 8px; }
-    .task-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--row);
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .task-row input {
-      width: 19px; height: 19px; flex: 0 0 auto;
-      accent-color: var(--accent-2); cursor: pointer;
-    }
-    .task-text { flex: 1; font-weight: 600; line-height: 1.45; }
-    .task-row.done .task-text { text-decoration: line-through; color: var(--muted); }
-    .task-actions { display: flex; align-items: center; gap: 6px; }
-    .mini-btn {
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      background: rgba(14, 165, 233, 0.18);
-      color: #bae6fd;
-      padding: 3px 9px;
-      border-radius: 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .task-tag {
-      font-size: 0.74rem; padding: 2px 8px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16); color: var(--accent); white-space: nowrap;
-    }
-
-    .timer-box { text-align: center; padding: 14px; border-radius: 16px; background: rgba(23, 37, 84, 0.55); border: 1px solid var(--border); }
-    .timer { font-size: 3rem; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: #cfe0ff; }
+    .timer-num { font-size: 2.3rem; font-weight: 800; letter-spacing: 1px; margin: 8px 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     button {
-      border: 1px solid var(--border);
-      background: rgba(23, 37, 84, 0.75);
-      color: var(--text);
-      padding: 9px 13px;
-      border-radius: 11px;
-      cursor: pointer;
-      font-weight: 700;
+      cursor: pointer; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 13px; font-size: 0.9rem; color: var(--text); background: var(--panel-2);
     }
-    button.primary { background: var(--accent-2); color: #052e16; border: none; }
-    button.warn { background: var(--warn); color: #1f1300; border: none; }
-
-    .field { display: grid; gap: 6px; margin-bottom: 10px; }
-    label { font-size: 0.88rem; color: var(--muted); }
-    input[type="text"] {
-      width: 100%; border-radius: 11px; border: 1px solid var(--border);
-      background: #07101f; color: var(--text); padding: 10px; font-family: inherit;
+    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; color: #041022; font-weight: 700; }
+    .check-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(147,169,209,.14);
     }
-    .progress-pill {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 8px 14px; border-radius: 999px; font-weight: 800;
+    .check-item:last-child { border-bottom: none; }
+    textarea, input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; font-family: inherit;
     }
-
-    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+      position: fixed; inset: 0; background: rgba(2, 6, 17, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: min(560px, 100%); background: #0f172a; border: 1px solid var(--accent);
-      border-radius: 18px; padding: 20px; display: grid; gap: 12px;
+      width: 100%; max-width: 560px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-head h3 { margin: 0; }
-    .groom-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (max-width: 520px) { .groom-grid { grid-template-columns: 1fr; } }
-    .pdf-link {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px; border-radius: 12px; background: rgba(30, 58, 138, 0.35);
-      border: 1px solid var(--border); color: var(--text); text-decoration: none; font-weight: 700;
-    }
-    .pdf-link:hover { border-color: var(--accent); }
-    .rule-box {
-      font-size: 0.84rem; color: #bae6fd; background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.28); padding: 10px 12px; border-radius: 12px;
-    }
+    .small { color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="card">
-      <div class="top">
-        <div>
-          <h1>Prime System — 3APIC (18/20) • Pilot & Swimmer</h1>
-          <div class="sub">السكيل النشطة: بايثون • كل سطر بكوشاج بوحدو • نوم 22:45 (استثناء نادر 23:30) • حفظ محلي</div>
-        </div>
-        <div class="progress-pill" id="progressPill">0 / 0 (0%)</div>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <h1>Prime System — 3APIC (الهدف: 18/20)</h1>
+        <p>مؤقت يومي 120د + استثناء 25د • مزامنة محلية وسحابية مع Supabase</p>
       </div>
-      <div class="days" id="daysBar"></div>
+      <div id="syncStatus" class="pill">جاري التحميل...</div>
     </div>
 
     <div class="grid">
       <div class="card">
-        <div class="top" style="margin-bottom:10px;">
-          <h2 style="margin:0" id="dayHeading">اليوم</h2>
-          <div class="quick-bar" style="margin:0;">
-            <button class="quick-btn" id="openCaliBtn">📋 جدول الكالستينيكس</button>
-            <button class="quick-btn" id="openGroomBtn">✨ العناية بالمظهر (PDF)</button>
-          </div>
+        <h2>المؤقت اليومي</h2>
+        <div id="timerDisplay" class="timer-num">120:00</div>
+        <div id="bonusNote" class="small">الاستثناء (+25د): غير مستعمل</div>
+        <div class="row">
+          <button class="primary" onclick="toggleTimer()">تشغيل / إيقاف</button>
+          <button onclick="addBonus25()">+25د استثناء</button>
+          <button onclick="resetTimer()">إعادة ضبط</button>
         </div>
-        <div class="rule-box" style="margin-bottom:12px;">
-          قاعدة المواد: كيتراجع غير اللي قريتي داك النهار + حصة رياضيات يومية • الكالستينيكس ديما مورا القراية والمراجعة.
-        </div>
-        <div class="tasks-list" id="tasksList"></div>
       </div>
 
-      <div style="display:grid; gap:16px;">
-        <div class="card">
-          <h2 style="margin:0 0 10px">مؤقت الحصة</h2>
-          <div class="timer-box">
-            <div class="timer" id="timerDisplay">120:00</div>
-            <div class="sub" id="bonusStatus">استثناء +25د: متاح مرة واحدة</div>
-            <div class="controls">
-              <button class="primary" id="startBtn">بدء</button>
-              <button id="pauseBtn">إيقاف</button>
-              <button id="resetBtn">إعادة</button>
-              <button class="warn" id="bonusBtn">+25د</button>
-            </div>
-          </div>
+      <div class="card">
+        <h2>مكتبة PDF السريعة</h2>
+        <p class="small">افتح دليلك العملي مباشرة في نافذة منبثقة بلا تشتيت.</p>
+        <div class="row">
+          <button class="primary" onclick="openModal('cali')">روتين الكاليستينيكس (PDF)</button>
+          <button onclick="openModal('groom')">العناية: شعر / وجه / جسم / بشرة</button>
         </div>
+        <div style="margin-top: 12px;">
+          <label class="small">رابط ملف PDF (اختياري)</label>
+          <input id="pdfUrlInput" type="url" placeholder="https://..." onchange="updatePdfUrl(this.value)" />
+        </div>
+      </div>
+    </div>
 
-        <div class="card">
-          <h2 style="margin:0 0 10px">تقييد آخر النهار</h2>
-          <div class="field">
-            <label>شنو نجح في وقتو؟</label>
-            <input type="text" id="logSuccess" />
-          </div>
-          <div class="field">
-            <label>فين تسرّب الوقت؟</label>
-            <input type="text" id="logLeak" />
-          </div>
-          <div class="field">
-            <label>القاعدة المضادة لغد</label>
-            <input type="text" id="logRule" />
-          </div>
-          <div class="controls" style="justify-content:flex-start;">
-            <button class="primary" id="saveLogBtn">حفظ اليوم</button>
-            <button id="exportBtn">تصدير JSON</button>
-            <button id="importBtn">استيراد JSON</button>
-            <input type="file" id="importFile" accept="application/json" style="display:none" />
-          </div>
+    <div class="grid">
+      <div class="card">
+        <h2>مهام اليوم (أكاديمي + بدني + ذاتي)</h2>
+        <div id="checksList"></div>
+      </div>
+
+      <div class="card">
+        <h2>سجل آخر النهار (المحلي / المراجعة)</h2>
+        <textarea id="dailyLog" rows="6" placeholder="اكتب ملخص مراجعة الرياضيات، السباحة، أو ملاحظات اليوم..."></textarea>
+        <div class="row">
+          <button class="primary" onclick="saveLogAndSync()">حفظ اليوم في السيرفر</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Calisthenics -->
-  <div class="modal-backdrop" id="caliModal">
+  <div id="modalBackdrop" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
     <div class="modal">
       <div class="modal-head">
-        <h3>جدول الكالستينيكس (PDF)</h3>
-        <button id="closeCaliBtn">إغلاق</button>
+        <h3 id="modalTitle">دليل</h3>
+        <button onclick="closeModal()">إغلاق</button>
       </div>
-      <div class="sub">حط الملف في مجلد <code>pdfs/calisthenics.pdf</code> داخل GitHub باش يفتح مباشرة.</div>
-      <a class="pdf-link" href="pdfs/calisthenics.pdf" target="_blank">
-        <span>فتح جدول الكالستينيكس الكامل (PDF)</span>
-        <span>↗</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- Modal: Grooming -->
-  <div class="modal-backdrop" id="groomModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>العناية بالمظهر (PDF مرتّب لكل قسم)</h3>
-        <button id="closeGroomBtn">إغلاق</button>
-      </div>
-      <div class="sub">كل قسم مرتبط بملف PDF مستقل (حطهم في مجلد <code>pdfs/</code> باش يخدمو مباشرة):</div>
-      <div class="groom-grid">
-        <a class="pdf-link" href="pdfs/hair-care.pdf" target="_blank"><span>الشعر</span><span>PDF ↗</span></a>
-        <a class="pdf-link" href="pdfs/face-care.pdf" target="_blank"><span>الوجه</span><span>PDF ↗</span></a>
-        <a class="pdf-link" href="pdfs/body-care.pdf" target="_blank"><span>الجسم</span><span>PDF ↗</span></a>
-        <a class="pdf-link" href="pdfs/skin-care.pdf" target="_blank"><span>البشرة</span><span>PDF ↗</span></a>
-      </div>
+      <div id="modalBody" class="small"></div>
     </div>
   </div>
 
   <script>
-    const MORNING_ROUTINE = [
-      { id: "wake", tag: "صباح", text: "إفاقة 06:00" },
-      { id: "face_m", tag: "صباح", text: "غسل الوجه" },
-      { id: "teeth_m", tag: "صباح", text: "غسل الأسنان" },
-      { id: "water_1", tag: "ماء", text: "الماء: 1 لتر (الصباح/المدرسة)" }
-    ];
+    const SUPABASE_URL = "https://ttrbsxcumvxytvfafjt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_IAy90RV1qf8Xgkq_8MfFPA_y9q1QF4e";
+    const PRIME_USER_ID = "prime_3apic";
+    const LOCAL_KEY = "prime_system_state_v1";
 
-    const NIGHT_ROUTINE = [
-      { id: "water_2", tag: "ماء", text: "الماء: 1 لتر (العشية/الرياضة)" },
-      { id: "face_n", tag: "ليل", text: "غسل الوجه" },
-      { id: "teeth_n", tag: "ليل", text: "غسل الأسنان" },
-      { id: "read5", tag: "قراءة", text: "قراءة 5 صفحات قبل النعاس" },
-      { id: "errors", tag: "أخطاء", text: "دفتر الأخطاء والقاعدة المضادة" },
-      { id: "prep", tag: "ختام", text: "تحضير حوايج وحقيبة الغد" },
-      { id: "yt", tag: "مكافأة", text: "يوتيوب 30د (بشرط إتمام هدف اليوم)" },
-      { id: "sleep", tag: "نوم", text: "النوم 22:45 (استثناء نادر حتى 23:30)" }
-    ];
-
-    const MIDDAY_BREAK = [
-      { id: "mid_scroll", tag: "12:30", text: "12:30–13:00 استراحة/سكرول (30د حد أقصى، الفرض أولاً)" },
-      { id: "mid_lunch", tag: "13:00", text: "13:00–13:30 غداء + غسل الفم + خروج للمدرسة" }
-    ];
-
-    const SCHEDULE = {
-      Monday: {
-        label: "الإثنين",
-        items: [
-          ...MORNING_ROUTINE,
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (سبور، إنجليزية)" },
-          ...MIDDAY_BREAK,
-          { id: "m2", tag: "مدرسة", text: "14:00–18:00 مدرسة (إسلامية، اجتماعيات، رياضيات)" },
-          { id: "r1", tag: "مراجعة", text: "مراجعة 1 ساعة (غير مواد اليوم)" },
-          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
-          { id: "py", tag: "بايثون", text: "بايثون 15د (مضغوط)" },
-          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
-          { id: "sh", tag: "دوش", text: "دوش" },
-          ...NIGHT_ROUTINE
-        ]
-      },
-      Tuesday: {
-        label: "الثلاثاء",
-        items: [
-          ...MORNING_ROUTINE,
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (رياضيات، فيزياء)" },
-          ...MIDDAY_BREAK,
-          { id: "m2", tag: "مدرسة", text: "14:00–18:00 مدرسة (عربية، SVT)" },
-          { id: "r1", tag: "مراجعة", text: "مراجعة 1 ساعة (غير مواد اليوم)" },
-          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
-          { id: "py", tag: "بايثون", text: "بايثون 15د (مضغوط)" },
-          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
-          { id: "sh", tag: "دوش", text: "دوش" },
-          ...NIGHT_ROUTINE
-        ]
-      },
-      Wednesday: {
-        label: "الأربعاء",
-        items: [
-          ...MORNING_ROUTINE,
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (عشية خاوية)" },
-          { id: "r1", tag: "مراجعة", text: "مراجعة 2 ساعات (غير مواد اليوم)" },
-          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
-          { id: "py", tag: "بايثون", text: "بايثون 30د (عادي +15د)" },
-          { id: "vid", tag: "ثقافة", text: "فيديو ثقافي (تسيير المال/التنظيم) أو ملخص دروس" },
-          { id: "sol", tag: "خلوة", text: "خلوة / تصفية ذهنية (30د بلا تليفون)" },
-          { id: "sp2", tag: "جري", text: "جري" },
-          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
-          { id: "sh", tag: "دوش", text: "دوش" },
-          ...NIGHT_ROUTINE
-        ]
-      },
-      Thursday: {
-        label: "الخميس",
-        items: [
-          ...MORNING_ROUTINE,
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (معلوماتيات، اجتماعيات)" },
-          ...MIDDAY_BREAK,
-          { id: "m2", tag: "مدرسة", text: "14:00–18:00 مدرسة (SVT، فيزياء، فرنسية)" },
-          { id: "r1", tag: "مراجعة", text: "مراجعة 1 ساعة (غير مواد اليوم)" },
-          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
-          { id: "py", tag: "بايثون", text: "بايثون 15د (مضغوط)" },
-          { id: "sp2", tag: "جري", text: "جري" },
-          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
-          ...NIGHT_ROUTINE
-        ]
-      },
-      Friday: {
-        label: "الجمعة",
-        items: [
-          ...MORNING_ROUTINE,
-          { id: "m1", tag: "مدرسة", text: "08:00–12:00 مدرسة (عشية خاوية)" },
-          { id: "r1", tag: "مراجعة", text: "مراجعة 2 ساعات (غير مواد اليوم)" },
-          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
-          { id: "py", tag: "بايثون", text: "بايثون 30د (عادي +15د)" },
-          { id: "vid", tag: "ثقافة", text: "فيديو ثقافي (تسيير المال/التنظيم) أو ملخص دروس" },
-          { id: "sol", tag: "خلوة", text: "خلوة / تصفية ذهنية (30د بلا تليفون)" },
-          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
-          { id: "sh", tag: "دوش", text: "دوش" },
-          ...NIGHT_ROUTINE
-        ]
-      },
-      Saturday: {
-        label: "السبت",
-        items: [
-          ...MORNING_ROUTINE,
-          { id: "r1", tag: "امتحان", text: "مراجعة/امتحان 2.5–3 ساعات + تصحيح" },
-          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
-          { id: "py", tag: "بايثون", text: "بايثون 40د (+25د)" },
-          { id: "vid", tag: "ثقافة", text: "فيديو ثقافي (تسيير المال/التنظيم) أو ملخص دروس" },
-          { id: "sol", tag: "خلوة", text: "خلوة / تصفية ذهنية (30د بلا تليفون)" },
-          { id: "sw", tag: "سباحة", text: "سباحة (14:00–15:00)" },
-          { id: "sp2", tag: "جري", text: "جري" },
-          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
-          { id: "sh", tag: "دوش", text: "دوش" },
-          ...NIGHT_ROUTINE
-        ]
-      },
-      Sunday: {
-        label: "الأحد",
-        items: [
-          ...MORNING_ROUTINE,
-          { id: "r1", tag: "طيران", text: "مراجعة 2.5–3 ساعات (تدارك + قراءة الطيران/البيلوط)" },
-          { id: "math", tag: "رياضيات", text: "حصة رياضيات يومية" },
-          { id: "py", tag: "بايثون", text: "بايثون 40د (+25د)" },
-          { id: "vid", tag: "ثقافة", text: "فيديو ثقافي (تسيير المال/التنظيم) أو ملخص دروس" },
-          { id: "sol", tag: "خلوة", text: "خلوة / تصفية ذهنية (30د بلا تليفون)" },
-          { id: "sw", tag: "سباحة", text: "سباحة (14:00–15:00)" },
-          { id: "sp", tag: "كالستينيكس", text: "كالستينيكس (مورا القراية والمراجعة)", action: "cali" },
-          { id: "sh", tag: "دوش", text: "دوش" },
-          ...NIGHT_ROUTINE
-        ]
-      }
+    const SB_HEADERS = {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
     };
 
-    const STORAGE_KEY = "prime_system_v5_blue_pdfs";
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      activeDay: "Friday",
+    const TASKS = [
+      { id: "math_mahalli", label: "مراجعة الرياضيات (استعداد للمحلي)" },
+      { id: "calisthenics", label: "حصة الكاليستينيكس / السباحة" },
+      { id: "grooming", label: "روتين العناية (شعر، وجه، جسم، بشرة)" },
+      { id: "finance_org", label: "فيديو تنظيم / مالية شخصية" }
+    ];
+
+    let state = {
+      remainingSec: 120 * 60,
+      bonusUsed: false,
       checks: {},
-      logs: {},
-      bonusUsed: {}
+      log: "",
+      pdfUrl: ""
     };
 
-    let remainingSec = 120 * 60;
-    let intervalId = null;
+    let timerInterval = null;
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function setSyncStatus(text) {
+      document.getElementById("syncStatus").textContent = text;
     }
 
-    function renderDays() {
-      const bar = document.getElementById("daysBar");
-      bar.innerHTML = "";
-      Object.entries(SCHEDULE).forEach(([key, day]) => {
-        const btn = document.createElement("button");
-        btn.className = "day-btn" + (state.activeDay === key ? " active" : "");
-        btn.textContent = day.label;
-        btn.onclick = () => { state.activeDay = key; saveState(); renderAll(); };
-        bar.appendChild(btn);
-      });
+    function saveStateLocal() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
     }
 
-    function renderTasks() {
-      const dayKey = state.activeDay;
-      const day = SCHEDULE[dayKey];
-      document.getElementById("dayHeading").textContent = day.label;
-      const list = document.getElementById("tasksList");
-      list.innerHTML = "";
-      const dayChecks = state.checks[dayKey] || {};
-      let done = 0;
-
-      day.items.forEach(item => {
-        const checked = !!dayChecks[item.id];
-        if (checked) done++;
-        const row = document.createElement("label");
-        row.className = "task-row" + (checked ? " done" : "");
-
-        const actionHtml = item.action === "cali"
-          ? `<button type="button" class="mini-btn" data-open="cali">الجدول</button>`
-          : "";
-
-        row.innerHTML = `
-          <input type="checkbox" ${checked ? "checked" : ""} />
-          <span class="task-text">${item.text}</span>
-          <span class="task-actions">
-            ${actionHtml}
-            <span class="task-tag">${item.tag}</span>
-          </span>
-        `;
-        row.querySelector("input").onchange = (e) => {
-          state.checks[dayKey] = state.checks[dayKey] || {};
-          state.checks[dayKey][item.id] = e.target.checked;
-          saveState();
-          renderTasks();
-        };
-        const mini = row.querySelector("[data-open='cali']");
-        if (mini) {
-          mini.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            document.getElementById("caliModal").classList.add("open");
-          };
-        }
-        list.appendChild(row);
-      });
-
-      const total = day.items.length;
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      document.getElementById("progressPill").textContent = `${done} / ${total} (${pct}%)`;
+    function loadStateLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch {}
     }
 
-    function renderLogsAndBonus() {
-      const dayKey = state.activeDay;
-      const log = state.logs[dayKey] || {};
-      document.getElementById("logSuccess").value = log.success || "";
-      document.getElementById("logLeak").value = log.leak || "";
-      document.getElementById("logRule").value = log.rule || "";
-
-      const used = !!state.bonusUsed[dayKey];
-      document.getElementById("bonusStatus").textContent = used ? "استثناء +25د: مستعمل اليوم" : "استثناء +25د: متاح مرة واحدة";
-      document.getElementById("bonusBtn").disabled = used;
-    }
-
-    function renderTimer() {
-      const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
-      const s = String(remainingSec % 60).padStart(2, "0");
-      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
     }
 
     function renderAll() {
-      renderDays();
-      renderTasks();
-      renderLogsAndBonus();
-      renderTimer();
+      document.getElementById("timerDisplay").textContent = formatTime(state.remainingSec);
+      document.getElementById("bonusNote").textContent = state.bonusUsed
+        ? "الاستثناء (+25د): مستعمل اليوم"
+        : "الاستثناء (+25د): متاح";
+      document.getElementById("dailyLog").value = state.log || "";
+      document.getElementById("pdfUrlInput").value = state.pdfUrl || "";
+
+      const list = document.getElementById("checksList");
+      list.innerHTML = "";
+      TASKS.forEach(t => {
+        const row = document.createElement("label");
+        row.className = "check-item";
+        row.innerHTML = `
+          <input type="checkbox" ${state.checks[t.id] ? "checked" : ""} />
+          <span>${t.label}</span>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => {
+          state.checks[t.id] = e.target.checked;
+          syncToServer();
+        });
+        list.appendChild(row);
+      });
     }
 
-    document.getElementById("openCaliBtn").onclick = () => document.getElementById("caliModal").classList.add("open");
-    document.getElementById("closeCaliBtn").onclick = () => document.getElementById("caliModal").classList.remove("open");
-    document.getElementById("openGroomBtn").onclick = () => document.getElementById("groomModal").classList.add("open");
-    document.getElementById("closeGroomBtn").onclick = () => document.getElementById("groomModal").classList.remove("open");
-    ["caliModal", "groomModal"].forEach(id => {
-      document.getElementById(id).onclick = (e) => {
-        if (e.target.id === id) e.target.classList.remove("open");
-      };
-    });
-
-    document.getElementById("startBtn").onclick = () => {
-      if (intervalId) return;
-      intervalId = setInterval(() => {
-        if (remainingSec > 0) { remainingSec--; renderTimer(); }
-        else { clearInterval(intervalId); intervalId = null; }
+    function toggleTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        syncToServer();
+        return;
+      }
+      timerInterval = setInterval(() => {
+        if (state.remainingSec > 0) {
+          state.remainingSec -= 1;
+          document.getElementById("timerDisplay").textContent = formatTime(state.remainingSec);
+          if (state.remainingSec % 30 === 0) saveStateLocal();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          syncToServer();
+        }
       }, 1000);
-    };
-    document.getElementById("pauseBtn").onclick = () => { clearInterval(intervalId); intervalId = null; };
-    document.getElementById("resetBtn").onclick = () => { clearInterval(intervalId); intervalId = null; remainingSec = 120 * 60; renderTimer(); };
-    document.getElementById("bonusBtn").onclick = () => {
-      const dayKey = state.activeDay;
-      if (state.bonusUsed[dayKey]) return;
-      remainingSec += 25 * 60;
-      state.bonusUsed[dayKey] = true;
-      saveState();
-      renderLogsAndBonus();
-      renderTimer();
-    };
+    }
 
-    document.getElementById("saveLogBtn").onclick = () => {
-      const dayKey = state.activeDay;
-      state.logs[dayKey] = {
-        success: document.getElementById("logSuccess").value.trim(),
-        leak: document.getElementById("logLeak").value.trim(),
-        rule: document.getElementById("logRule").value.trim(),
-        updatedAt: new Date().toISOString()
-      };
-      saveState();
-      alert("تم حفظ سجل اليوم محلياً.");
-    };
+    function addBonus25() {
+      if (state.bonusUsed) return;
+      state.bonusUsed = true;
+      state.remainingSec += 25 * 60;
+      renderAll();
+      syncToServer();
+    }
 
-    document.getElementById("exportBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "prime-system-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    };
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      state.remainingSec = 120 * 60;
+      state.bonusUsed = false;
+      renderAll();
+      syncToServer();
+    }
 
-    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
-    document.getElementById("importFile").onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          state = JSON.parse(reader.result);
-          saveState();
+    function updatePdfUrl(val) {
+      state.pdfUrl = val.trim();
+      syncToServer();
+    }
+
+    function saveLogAndSync() {
+      state.log = document.getElementById("dailyLog").value;
+      syncToServer();
+    }
+
+    function openModal(type) {
+      const title = document.getElementById("modalTitle");
+      const body = document.getElementById("modalBody");
+      const linkHtml = state.pdfUrl
+        ? `<p><a href="${state.pdfUrl}" target="_blank" style="color:#60a5fa;">فتح ملف PDF الخارجي</a></p>`
+        : "";
+
+      if (type === "cali") {
+        title.textContent = "روتين الكاليستينيكس (PDF)";
+        body.innerHTML = `
+          <p>• إحماء 5 دقائق + Push / Pull / Core حسب اليوم.</p>
+          <p>• ركّز على التحكم في الإيقاع أكثر من العدد.</p>
+          ${linkHtml}
+        `;
+      } else {
+        title.textContent = "العناية: الشعر / الوجه / الجسم / البشرة";
+        body.innerHTML = `
+          <p>• <strong>الشعر:</strong> غسيل منتظم وترطيب خفيف.</p>
+          <p>• <strong>الوجه والبشرة:</strong> غسول لطيف + مرطب + واقي شمسي نهاراً.</p>
+          <p>• <strong>الجسم:</strong> ترطيب بعد الاستحمام والسباحة.</p>
+          ${linkHtml}
+        `;
+      }
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "modalBackdrop") closeModal();
+    }
+
+    async function loadFromServer() {
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/user_state?user_id=eq.${encodeURIComponent(PRIME_USER_ID)}&select=state_json,updated_at`;
+        const res = await fetch(url, { headers: SB_HEADERS });
+        if (!res.ok) throw new Error("fetch failed");
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].state_json) {
+          state = { ...state, ...rows[0].state_json };
+          saveStateLocal();
           renderAll();
-          alert("تم استيراد النسخة الاحتياطية بنجاح.");
-        } catch { alert("ملف JSON غير صالح."); }
-      };
-      reader.readAsText(file);
-    };
+        }
+        setSyncStatus("متصل بالسيرفر ✓");
+      } catch {
+        setSyncStatus("وضع محلي (غير متصل)");
+      }
+    }
 
+    async function syncToServer() {
+      saveStateLocal();
+      setSyncStatus("جاري الحفظ في السيرفر...");
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/user_state?on_conflict=user_id`;
+        const body = [{
+          user_id: PRIME_USER_ID,
+          state_json: state,
+          updated_at: new Date().toISOString()
+        }];
+        const res = await fetch(url, {
+          method: "POST",
+          headers: SB_HEADERS,
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error("sync failed");
+        setSyncStatus("محفوظ في السيرفر ✓");
+      } catch {
+        setSyncStatus("محفوظ محلياً (تعذر السيرفر)");
+      }
+    }
+
+    loadStateLocal();
     renderAll();
+    loadFromServer();
   </script>
 </body>
 </html>
